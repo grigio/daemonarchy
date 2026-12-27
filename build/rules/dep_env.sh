@@ -42,6 +42,20 @@ for _r in ${DEP_ROOTS:-}; do
         done
     done
 done
+# PC_ROOTS: the roots of the dependencies' own dependencies. Only their .pc files are used (a Requires: of a direct dependency), and
+# a direct dependency's file of the same name wins.
+for _r in ${PC_ROOTS:-}; do
+    [ -n "$_r" ] || continue
+    _a="$(_dep_abs "$_r")/$_dep_prefix"
+    for _d in lib/pkgconfig libdata/pkgconfig share/pkgconfig; do
+        [ -d "$_a/$_d" ] || continue
+        for _f in "$_a/$_d"/*.pc; do
+            [ -f "$_f" ] || continue
+            [ ! -e "$_dep_pc/$(basename "$_f")" ] || continue
+            sed -e "s|^prefix=.*|prefix=$_a|" -e "s|^libdir=.*|libdir=$_a/lib|" -e "s|^includedir=.*|includedir=$_a/include|" "$_f" > "$_dep_pc/$(basename "$_f")"
+        done
+    done
+done
 _dep_tools=""
 for _t in ${TOOL_ROOTS:-}; do
     [ -n "$_t" ] || continue

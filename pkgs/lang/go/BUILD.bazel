@@ -28,6 +28,7 @@ upstream_build(
     cmd = """
 set -eu
 PATH="/usr/bin:/bin:/usr/sbin:/sbin:/usr/local/bin:$PATH"; export PATH
+PATH="${HCC_SHIM:+$HCC_SHIM:}$PATH"; export PATH
 OUT="$(cd "$STAGE_OUT" && pwd)"
 here="$(pwd)"
 W="$(mktemp -d "${TMPDIR:-/tmp}/go-build.XXXXXX")"
