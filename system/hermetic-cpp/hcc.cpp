@@ -136,6 +136,20 @@ bool compile_only(const std::vector<std::string>& args) {
   return false;
 }
 
+// Whether the command line names an input (a file or "-"). /usr/bin/cpp reads standard input without one; clang -E does not.
+bool has_input(const std::vector<std::string>& args) {
+  for (size_t i = 0; i < args.size(); i++) {
+    const std::string& a = args[i];
+    if (a == "-") return true;
+    if (a.empty() || a[0] == '-') {
+      if (dir_opts().count(a) || file_opts().count(a) || value_opts().count(a)) i++;
+      continue;
+    }
+    return true;
+  }
+  return false;
+}
+
 bool is_cxx_prog(const std::string& prog) {
   return prog == "c++" || prog == "g++" || prog == "clang++" || prog.find("++") != std::string::npos;
 }
@@ -250,6 +264,7 @@ Rewrite rewrite(const Config& cfg, const std::string& prog, const std::vector<st
     }
     r.argv.push_back(a);
   }
+  if (cpp_prog && !has_input(args)) r.argv.push_back("-");
   return r;
 }
 

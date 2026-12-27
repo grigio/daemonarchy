@@ -165,6 +165,12 @@ TEST(rewrite_ignores_the_workers_clang_config) {
 TEST(rewrite_cpp_is_the_preprocessor) {
   auto r = hcc::rewrite(cfg(), "cpp", {"x.h"});
   CHECK(has(r.argv, "-E"));
+  CHECK_EQ(r.argv.back(), std::string("x.h"));
+  auto in = hcc::rewrite(cfg(), "cpp", {"-undef"});  // configure scripts pipe the text in: `cpp -undef < conftest.c`
+  CHECK_EQ(in.argv.back(), std::string("-"));
+  auto in2 = hcc::rewrite(cfg(), "cpp", {"-DX", "-I", "/ws/inc", "-"});
+  CHECK_EQ(in2.argv.back(), std::string("-"));
+  CHECK_EQ(std::count(in2.argv.begin(), in2.argv.end(), std::string("-")), 1);
 }
 
 TEST(native_clang_uses_driver_mode) {

@@ -254,6 +254,12 @@ static_archive(
     deps = ["//pkgs/libc/libssp_nonshared:ssp_nonshared"],
 )
 
+static_archive(
+    name = "libcompat_a",
+    out = "libcompat.a",
+    deps = ["//pkgs/libc/libcompat:compat"],
+)
+
 sysroot_libs(
     name = "libs",
     files = {
@@ -299,6 +305,19 @@ sysroot_libs(
         "//pkgs/libc/librt:librt.so.1": "lib/librt.so.1",
         "//pkgs/devel/libz:libz.so.6": "lib/libz.so.6",
         "//pkgs/toolchain/libelf:libelf.so.2": "lib/libelf.so.2",
+        "//pkgs/security/libssl:libssl.so.35": "lib/libssl.so.35",
+        "//pkgs/devel/libusb:libusb.so.4": "lib/libusb.so.4",
+        "//pkgs/devel/libcam:libcam.so.7": "lib/libcam.so.7",
+        "//pkgs/devel/liblzma:liblzma.so.5": "lib/liblzma.so.5",
+        "//pkgs/devel/libbz2:libbz2.so.4": "lib/libbz2.so.4",
+        "//pkgs/toolchain/libomp:libomp.so": "lib/libomp.so",
+        ":libcompat_a": "usr/lib/libcompat.a",
+        "//pkgs/libc/libdl:libdl.so.1": "lib/libdl.so.1",
+        "//pkgs/libc/libcrypt:libcrypt.so.5": "lib/libcrypt.so.5",
+        "//pkgs/devel/ncurses-libs/ncurses:libncursesw.so.9": "lib/libncursesw.so.9",
+        "//pkgs/net/libdevinfo:libdevinfo.so.7": "lib/libdevinfo.so.7",
+        "//pkgs/devel/libulog:libulog.so.0": "lib/libulog.so.0",
+        "//pkgs/security/libpam/libpam:libpam.so.6": "lib/libpam.so.6",
         "//pkgs/libc/libc:libc_a": "usr/lib/libc.a",
         "//pkgs/toolchain/libc++:libc++_a": "usr/lib/libc++.a",
         "//pkgs/toolchain/libcxxrt:libcxxrt_a": "usr/lib/libcxxrt.a",
@@ -337,6 +356,22 @@ sysroot_libs(
         "usr/lib/librt.so": "../../lib/librt.so.1",
         "usr/lib/libz.so": "../../lib/libz.so.6",
         "usr/lib/libelf.so": "../../lib/libelf.so.2",
+        "usr/lib/libssl.so": "../../lib/libssl.so.35",
+        "usr/lib/libusb.so": "../../lib/libusb.so.4",
+        "usr/lib/libcam.so": "../../lib/libcam.so.7",
+        "usr/lib/liblzma.so": "../../lib/liblzma.so.5",
+        "usr/lib/libbz2.so": "../../lib/libbz2.so.4",
+        "usr/lib/libomp.so": "../../lib/libomp.so",
+        "usr/lib/libdl.so": "../../lib/libdl.so.1",
+        "usr/lib/libcrypt.so": "../../lib/libcrypt.so.5",
+        "usr/lib/libncursesw.so": "../../lib/libncursesw.so.9",
+        "usr/lib/libncurses.so": "../../lib/libncursesw.so.9",
+        "usr/lib/libcurses.so": "../../lib/libncursesw.so.9",
+        "usr/lib/libtermcap.so": "../../lib/libtinfow.so.9",
+        "usr/lib/libtinfo.so": "../../lib/libtinfow.so.9",
+        "usr/lib/libdevinfo.so": "../../lib/libdevinfo.so.7",
+        "usr/lib/libulog.so": "../../lib/libulog.so.0",
+        "usr/lib/libpam.so": "../../lib/libpam.so.6",
         "usr/lib/libpthread.a": "libthr.a",
     },
     texts = {

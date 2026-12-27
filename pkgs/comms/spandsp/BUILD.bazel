@@ -53,7 +53,7 @@ if [ -d "$OUT/usr/local" ]; then echo "installed under /usr/local; the recipe mu
     srcs = glob(["src/**"]) + ["//build/rules:dep_env.sh"],
     stratum = "app",
     version = "3.0.0.g20211014",
-    deps = ["//pkgs/graphics/tiff", "//pkgs/archivers/libdeflate", "//pkgs/graphics/jbigkit", "//pkgs/graphics/lerc"],
+    deps = ["//pkgs/graphics/tiff:tiff", "//pkgs/graphics/tiff", "//pkgs/archivers/libdeflate", "//pkgs/graphics/jbigkit", "//pkgs/graphics/lerc"],
 )
 
 nix_pkg(
