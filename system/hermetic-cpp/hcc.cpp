@@ -227,7 +227,11 @@ Rewrite rewrite(const Config& cfg, const std::string& prog, const std::vector<st
   }
   for (const auto& d : cfg.isystem) { r.argv.push_back("-isystem"); r.argv.push_back(d); }
   for (const auto& d : cfg.idirafter) { r.argv.push_back("-idirafter"); r.argv.push_back(d); }
-  if (link && !cfg.link_sysroot.empty()) r.argv.push_back("--sysroot=" + cfg.link_sysroot);
+  if (link && !cfg.link_sysroot.empty()) {
+    r.argv.push_back("--sysroot=" + cfg.link_sysroot);
+    // The libraries a shared object names (libncursesw.so.9 -> libtinfow.so.9) are found in the sysroot's /lib, not the worker's.
+    r.argv.push_back("-Wl,-rpath-link," + cfg.link_sysroot + "/lib:" + cfg.link_sysroot + "/usr/lib");
+  }
 
   bool skip_next = false;  // the previous option took the next argument as its (unchecked) value
   for (size_t i = 0; i < args.size(); i++) {

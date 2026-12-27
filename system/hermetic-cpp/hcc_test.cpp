@@ -164,6 +164,7 @@ TEST(rewrite_link_sysroot_only_on_link) {
   c.link_sysroot = "/ws/libs";
   auto l = hcc::rewrite(c, "cc", {"a.o", "-o", "a"});
   CHECK(has(l.argv, "--sysroot=/ws/libs"));
+  CHECK(has(l.argv, "-Wl,-rpath-link,/ws/libs/lib:/ws/libs/usr/lib"));
   auto k = hcc::rewrite(c, "cc", {"-c", "a.c"});
   CHECK(!has(k.argv, "--sysroot=/ws/libs"));
   auto d = hcc::rewrite(c, "cc", {"--sysroot=/", "a.o"});
