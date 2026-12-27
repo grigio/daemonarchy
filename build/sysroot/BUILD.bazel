@@ -318,6 +318,8 @@ sysroot_libs(
         "//pkgs/net/libdevinfo:libdevinfo.so.7": "lib/libdevinfo.so.7",
         "//pkgs/devel/libulog:libulog.so.0": "lib/libulog.so.0",
         "//pkgs/security/libpam/libpam:libpam.so.6": "lib/libpam.so.6",
+        "//pkgs/security/libbsm:libbsm.so.3": "lib/libbsm.so.3",
+        "//pkgs/libc/libmd:libmd.so.7": "lib/libmd.so.7",
         "//pkgs/libc/libc:libc_a": "usr/lib/libc.a",
         "//pkgs/toolchain/libc++:libc++_a": "usr/lib/libc++.a",
         "//pkgs/toolchain/libcxxrt:libcxxrt_a": "usr/lib/libcxxrt.a",
@@ -372,6 +374,9 @@ sysroot_libs(
         "usr/lib/libdevinfo.so": "../../lib/libdevinfo.so.7",
         "usr/lib/libulog.so": "../../lib/libulog.so.0",
         "usr/lib/libpam.so": "../../lib/libpam.so.6",
+        "usr/lib/libbsm.so": "../../lib/libbsm.so.3",
+        "usr/lib/libutempter.so": "../../lib/libulog.so.0",
+        "usr/lib/libmd.so": "../../lib/libmd.so.7",
         "usr/lib/libpthread.a": "libthr.a",
     },
     texts = {

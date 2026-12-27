@@ -138,6 +138,21 @@ TEST(rewrite_refuses_a_host_library_operand) {
   CHECK(ok.error.empty());  // the output of -o is not an input
 }
 
+TEST(rewrite_names_a_worker_base_library_for_the_sysroot_linker) {
+  auto c = cfg();
+  c.link_sysroot = "/ws/libs";
+  auto r = hcc::rewrite(c, "cc", {"a.o", "/usr/lib/libssl.so", "/lib/libm.so.5", "/usr/lib/libz.a", "-o", "a"});
+  CHECK(r.error.empty());
+  CHECK(has(r.argv, "-lssl"));
+  CHECK(has(r.argv, "-lm"));
+  CHECK(has(r.argv, "-lz"));
+  CHECK(!has(r.argv, "/usr/lib/libssl.so"));
+  auto bad = hcc::rewrite(c, "cc", {"a.o", "/usr/local/lib/libssl.so"});  // a port's library is still refused
+  CHECK(!bad.error.empty());
+  auto nolink = hcc::rewrite(cfg(), "cc", {"a.o", "/usr/lib/libssl.so"});  // without a sysroot link there is nothing to name it for
+  CHECK(!nolink.error.empty());
+}
+
 TEST(rewrite_does_not_read_option_values_as_paths) {
   auto r = hcc::rewrite(cfg(), "cc", {"-MF", "/usr/local/x.d", "-c", "a.c"});
   CHECK(r.error.empty());

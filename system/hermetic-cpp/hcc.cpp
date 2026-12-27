@@ -107,6 +107,18 @@ bool is_link_operand(const std::string& a) {
          has_suffix(a, ".dylib") || has_suffix(a, ".tbd");
 }
 
+// "/usr/lib/libssl.so", "/lib/libm.so.5", "/usr/lib/libz.a" -> "ssl", "m", "z"; empty for anything else (another directory, not a library).
+std::string base_lib_name(const std::string& path) {
+  size_t slash = path.rfind('/');
+  std::string dir = path.substr(0, slash == 0 ? 1 : slash), base = path.substr(slash + 1);
+  if (dir != "/usr/lib" && dir != "/lib") return "";
+  if (base.compare(0, 3, "lib") != 0) return "";
+  size_t so = base.find(".so"), a = base.rfind(".a");
+  size_t end = so != std::string::npos ? so : (a != std::string::npos && a + 2 == base.size() ? a : std::string::npos);
+  if (end == std::string::npos || end <= 3) return "";
+  return base.substr(3, end - 3);
+}
+
 // Options whose value is the next argument. Those that name a directory the compiler searches are checked.
 const std::set<std::string>& dir_opts() {
   static const std::set<std::string> s = {"-I", "-isystem", "-idirafter", "-iquote", "-L", "-B", "-F", "-iframework", "-isysroot",
@@ -258,6 +270,12 @@ Rewrite rewrite(const Config& cfg, const std::string& prog, const std::vector<st
       return r;
     }
     if (value_opts().count(a)) { skip_next = true; r.argv.push_back(a); continue; }
+    if (!cfg.link_sysroot.empty() && is_link_operand(a)) {
+      // cmake's find_library hands the linker the worker's /usr/lib/libssl.so. The sysroot holds the same library (built from this tree),
+      // so name it for the linker and let --sysroot find it; if the sysroot lacks it the link fails, it never reads the worker's file.
+      std::string lib = base_lib_name(a);
+      if (!lib.empty()) { r.removed.push_back(a + " -> -l" + lib); r.argv.push_back("-l" + lib); continue; }
+    }
     if (is_link_operand(a) && is_host_path(cfg, a)) {
       r.error = "refusing " + a + ": a library or object of the worker; declare the package that provides it in deps";
       return r;
