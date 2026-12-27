@@ -366,11 +366,11 @@ sysroot_libs(
         "usr/lib/libomp.so": "../../lib/libomp.so",
         "usr/lib/libdl.so": "../../lib/libdl.so.1",
         "usr/lib/libcrypt.so": "../../lib/libcrypt.so.5",
-        "usr/lib/libncursesw.so": "../../lib/libncursesw.so.9",
-        "usr/lib/libncurses.so": "../../lib/libncursesw.so.9",
-        "usr/lib/libcurses.so": "../../lib/libncursesw.so.9",
-        "usr/lib/libtermcap.so": "../../lib/libtinfow.so.9",
-        "usr/lib/libtinfo.so": "../../lib/libtinfow.so.9",
+        "usr/lib/libncurses.so": "libncursesw.so",
+        "usr/lib/libcursesw.so": "libncursesw.so",
+        "usr/lib/libcurses.so": "libncursesw.so",
+        "usr/lib/libtermcap.so": "libtinfow.so",
+        "usr/lib/libtinfo.so": "libtinfow.so",
         "usr/lib/libdevinfo.so": "../../lib/libdevinfo.so.7",
         "usr/lib/libulog.so": "../../lib/libulog.so.0",
         "usr/lib/libpam.so": "../../lib/libpam.so.6",
@@ -382,6 +382,7 @@ sysroot_libs(
     texts = {
         "usr/lib/libc.so": "GROUP ( /lib/libc.so.7 /usr/lib/libc_nonshared.a )",
         "usr/lib/libc++.so": "GROUP ( /lib/libc++.so.1 /usr/lib/libcxxrt.so )",
+        "usr/lib/libncursesw.so": "INPUT(/lib/libncursesw.so.9 AS_NEEDED(-ltinfow))",  # as /usr/lib/libncursesw.so of the installed system: ncurses symbols live in libtinfow
     },
 )
 
