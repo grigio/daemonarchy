@@ -51,9 +51,10 @@ cc_test(
     deps = [":audit", ":hcc"],
 )
 
-# The worker check, for `farmctl fleet submit ... bazel test //system/hermetic-cpp:worker_check` on a worker: the probe compile
-# through the hermetic rewrite (C and C++), and the worker's /usr/include/c++/v1 against the monorepo's manifest. It tests the
-# machine it runs on, so it is manual and never cached.
+# The worker check, for `farmctl fleet submit ... bazel test //system/hermetic-cpp:worker_check` on a worker: the worker's
+# /usr/include/c++/v1 against the monorepo's manifest (stale files of an old installworld). The compile probe needs the action's
+# DA_HCC_* configuration and runs as `hermetic-audit probe` or in //build/tests/hermetic_probe. It tests the machine it runs on,
+# so it is manual and never cached.
 cc_test(
     name = "worker_check",
     srcs = ["worker_check.cpp"],

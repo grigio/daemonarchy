@@ -114,6 +114,7 @@ std::vector<Leak> check_plan(const std::string& text, const hcc::Config& cfg) {
         kind = "link-file";
       }
       if (dir.empty() || dir[0] != '/') continue;
+      if (kind == "link-file" && dir.size() >= 12 && dir.compare(dir.size() - 12, 12, "/ld-elf.so.1") == 0) continue;  // the interpreter path every program names
       if (hcc::is_host_path(cfg, dir)) {
         // A host base library directory is fine only while the rule did not ask for a sysroot link.
         bool base = under(dir, "/usr/lib") || under(dir, "/lib");

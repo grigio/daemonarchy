@@ -73,4 +73,4 @@ libutil, libkvm, libdevstat, libmemstat, libprocstat, libexecinfo, librt, libz a
 `hermetic-audit probe` compiles a C and a C++ probe through the same rewrite with `-v -H` and `-###`, and fails if a header that was
 opened, an include search directory or a linker search path is outside the declared inputs. `hermetic-audit host` lists the files of
 the worker's `/usr/include/c++/v1` that the monorepo does not provide (stale installs). Exit status 0 is clean, 1 leaks, 2 unusable.
-`worker_check` is `manual`, `exclusive` and never cached: it tests the machine it runs on.
+`worker_check` runs `host` only; it is `manual`, `exclusive` and never cached: it tests the machine it runs on.

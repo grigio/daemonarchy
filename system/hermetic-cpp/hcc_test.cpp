@@ -271,7 +271,7 @@ TEST(audit_parses_and_judges_probe_output) {
 TEST(audit_plan_flags_worker_link_paths) {
   hcc::Config c = cfg();
   std::string plan =
-      " \"/usr/bin/ld\" \"-o\" \"a.out\" \"/usr/lib/crt1.o\" \"-L/usr/local/lib\" \"-L/usr/lib\" \"-L/ws/dep/lib\" \"/ws/obj.o\" \"-lc\"\n"
+      " \"/usr/bin/ld\" \"-o\" \"a.out\" \"/libexec/ld-elf.so.1\" \"/usr/lib/crt1.o\" \"-L/usr/local/lib\" \"-L/usr/lib\" \"-L/ws/dep/lib\" \"/ws/obj.o\" \"-lc\"\n"
       " \"clang\" \"-cc1\" \"-internal-isystem\" \"/usr/include\" \"-internal-isystem\" \"/ws/sysroot/amd64/include\"\n";
   auto l = hca::check_plan(plan, c);
   bool local = false, inc = false, base = false;
@@ -282,6 +282,7 @@ TEST(audit_plan_flags_worker_link_paths) {
   }
   CHECK(local);
   CHECK(inc);
+  for (const auto& x : l) CHECK(x.path != "/libexec/ld-elf.so.1");
   CHECK(!base);  // the host's base libraries are accepted until the rule asks for a sysroot link
   c.link_sysroot = "/ws/libs";
   auto l2 = hca::check_plan(plan, c);
