@@ -199,7 +199,7 @@ TEST(env_script_makes_paths_absolute_and_shims) {
   CHECK(mkdtemp(t) != nullptr);
   std::map<std::string, std::string> e = {{"DA_HCC_ISYSTEM", "bazel-out/inc:/abs/inc"}, {"DA_HCC_REAL", "/usr/bin/cc"},
                                           {"DA_HCC_PREARGS", "-Qunused-arguments:--ld-path=bazel-out/native/bin/ld.lld"},
-                                          {"DA_HCC_CMAKE_IGNORE", "/usr/local:/opt"}};
+                                          {"DA_HCC_CMAKE_IGNORE", "/usr/local:/opt"}, {"DA_HCC_LINK_SYSROOT", "bazel-out/libs"}};
   std::string err;
   std::string s = hcc::env_script([&](const char* k) { auto it = e.find(k); return it == e.end() ? nullptr : it->second.c_str(); }, "/exec/root",
                                   "/exec/root/bin/hermetic-cc", t, &err);
@@ -208,6 +208,14 @@ TEST(env_script_makes_paths_absolute_and_shims) {
   CHECK(s.find("--ld-path=/exec/root/bazel-out/native/bin/ld.lld") != std::string::npos);
   CHECK(s.find("export CXX='") != std::string::npos);
   CHECK(s.find("CMAKE_TOOLCHAIN_FILE") != std::string::npos);
+  {
+    size_t p = s.find("export CMAKE_TOOLCHAIN_FILE='");
+    std::string tf = s.substr(p + 29, s.find('\'', p + 29) - p - 29);
+    std::ifstream in(tf);
+    std::string body((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    CHECK(body.find("CMAKE_LIBRARY_PATH \"/exec/root/bazel-out/libs/usr/lib\"") != std::string::npos);
+    CHECK(body.find("CMAKE_INCLUDE_PATH \"/exec/root/bazel-out/inc;/abs/inc\"") != std::string::npos);
+  }
   for (const auto& n : hcc::shim_names()) {
     std::string link;
     size_t p = s.find("export CC='");

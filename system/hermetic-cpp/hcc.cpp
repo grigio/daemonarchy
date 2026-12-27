@@ -316,13 +316,21 @@ std::string env_script(const std::function<const char*(const char*)>& get, const
   s += "export HOST_CC=" + sh_quote(dir + "/cc") + " HOST_CXX=" + sh_quote(dir + "/c++") + "\n";
   // cmake: the worker's /usr/local is a system prefix of cmake on FreeBSD; ignore it so find_package and find_library only see
   // the dependency roots (CMAKE_PREFIX_PATH).
-  if (!val("DA_HCC_CMAKE_IGNORE").empty()) {
+  if (!val("DA_HCC_CMAKE_IGNORE").empty() || !val("DA_HCC_LINK_SYSROOT").empty()) {
     std::string tf = dir + "/toolchain.cmake";
     FILE* f = fopen(tf.c_str(), "w");
     if (!f) { *err = "open " + tf + ": " + strerror(errno); return ""; }
     std::string ig = val("DA_HCC_CMAKE_IGNORE");
     std::replace(ig.begin(), ig.end(), ':', ';');
     fprintf(f, "set(CMAKE_SYSTEM_IGNORE_PREFIX_PATH \"%s\")\nset(CMAKE_IGNORE_PREFIX_PATH \"%s\")\n", ig.c_str(), ig.c_str());
+    // find_library and find_path see the sysroot's libc, libm, libz, ... and its headers first, not the worker's /usr/lib and /usr/include.
+    std::string sr = val("DA_HCC_LINK_SYSROOT");
+    if (!sr.empty()) {
+      std::string inc = abs_list(cwd, val("DA_HCC_ISYSTEM"));
+      std::replace(inc.begin(), inc.end(), ':', ';');
+      std::string sra = absolute(cwd, sr);
+      fprintf(f, "list(APPEND CMAKE_LIBRARY_PATH \"%s/usr/lib\" \"%s/lib\")\nlist(APPEND CMAKE_INCLUDE_PATH \"%s\")\n", sra.c_str(), sra.c_str(), inc.c_str());
+    }
     fclose(f);
     exp("CMAKE_TOOLCHAIN_FILE", tf);
   }
